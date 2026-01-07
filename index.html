@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>사주(사주팔자) 간단 계산기</title>
+
+  <!-- lunar-javascript (Solar/Lunar 제공) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.4/lunar.min.js"></script>
+  <!-- cdnjs에서 배포되는 lunar-javascript 경로 예시 :contentReference[oaicite:1]{index=1} -->
+
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; line-height: 1.5; }
+    .card { max-width: 860px; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    label { display:block; margin: 10px 0 6px; font-weight: 600; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px; }
+    button { padding: 10px 14px; border: 0; border-radius: 10px; cursor:pointer; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .muted { color:#6b7280; font-size: 13px; }
+    pre { background:#0b1020; color:#e5e7eb; padding: 12px; border-radius: 12px; overflow:auto; }
+    .pill { display:inline-block; padding: 4px 10px; border:1px solid #e5e7eb; border-radius: 999px; margin-right: 6px; margin-top: 6px;}
+    .warn { color:#b45309; }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h2 style="margin:0 0 6px;">사주(사주팔자) 간단 계산기</h2>
+    <div class="muted">
+      입력값은 <b>어디에도 저장되지 않고</b> 브라우저에서만 계산됩니다.
+      (절기 경계 시간대(입춘/절기 전후)에서 국가/표준시 차이로 결과가 달라질 수 있어요.) :contentReference[oaicite:2]{index=2}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>생년월일(양력)</label>
+        <input id="dob" type="date" required />
+      </div>
+      <div>
+        <label>태어난 시간</label>
+        <input id="tob" type="time" value="09:00" required />
+        <div class="muted">시간을 모르면 대략으로 넣거나 12:00로 넣어도 돼요(시주만 달라짐).</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>성별(선택)</label>
+        <select id="gender">
+          <option value="">선택 안 함</option>
+          <option value="1">남</option>
+          <option value="0">여</option>
+        </select>
+      </div>
+      <div>
+        <label>이름/닉네임(선택)</label>
+        <input id="name" type="text" placeholder="예: 임승균" />
+      </div>
+    </div>
+
+    <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
+      <button id="btnCalc" style="background:#111827; color:#fff;">사주 계산</button>
+      <button id="btnCopy" style="background:#e5e7eb;">결과 복사</button>
+      <span id="msg" class="muted"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 10px;">결과</h3>
+    <div id="out" class="muted">아직 계산 전입니다.</div>
+  </div>
+
+<script>
+  const mapWX = (s) => (s||"")
+    .replaceAll("木","목").replaceAll("火","화").replaceAll("土","토").replaceAll("金","금").replaceAll("水","수");
+
+  function safeGet(obj, fn, fallback="") {
+    try { return (typeof obj?.[fn] === "function") ? obj[fn]() : fallback; }
+    catch { return fallback; }
+  }
+
+  function getEightChar(lunar) {
+    // lunar-typescript 기준 EightChar.fromLunar 존재 :contentReference[oaicite:3]{index=3}
+    if (lunar && typeof lunar.getEightChar === "function") return lunar.getEightChar();
+    if (typeof EightChar !== "undefined" && typeof EightChar.fromLunar === "function") return EightChar.fromLunar(lunar);
+    return null;
+  }
+
+  function calc() {
+    const dob = document.getElementById("dob").value;
+    const tob = document.getElementById("tob").value;
+    const name = document.getElementById("name").value.trim();
+    const gender = document.getElementById("gender").value;
+
+    if (!dob || !tob) {
+      document.getElementById("out").innerHTML = "<span class='warn'>생년월일/시간을 입력해줘.</span>";
+      return;
+    }
+
+    const [Y,M,D] = dob.split("-").map(Number);
+    const [h,m] = tob.split(":").map(Number);
+
+    // Solar.fromYmdHms 사용 예시는 공식 repo 이슈에도 등장 :contentReference[oaicite:4]{index=4}
+    const solar = Solar.fromYmdHms(Y, M, D, h, m, 0);
+    const lunar = solar.getLunar();
+    const ec = getEightChar(lunar);
+
+    if (!ec) {
+      document.getElementById("out").innerHTML =
+        "<span class='warn'>EightChar(사주) 객체를 가져오지 못했어. 라이브러리 버전/로딩을 확인해줘.</span>";
+      return;
+    }
+
+    const pillars = {
+      year: safeGet(ec,"getYear"),
+      month: safeGet(ec,"getMonth"),
+      day: safeGet(ec,"getDay"),
+      time: safeGet(ec,"getTime"),
+      yearWX: mapWX(safeGet(ec,"getYearWuXing")),
+      monthWX: mapWX(safeGet(ec,"getMonthWuXing")),
+      dayWX: mapWX(safeGet(ec,"getDayWuXing")),
+      timeWX: mapWX(safeGet(ec,"getTimeWuXing")),
+    };
+
+    const counts = {목:0, 화:0, 토:0, 금:0, 수:0};
+    [pillars.yearWX, pillars.monthWX, pillars.dayWX, pillars.timeWX].forEach(v => { if (counts[v] != null) counts[v]++; });
+
+    const html = `
+      <div>${name ? `<b>${name}</b> · ` : ""}${dob} ${tob} (양력)</div>
+      <div style="margin-top:8px;">
+        <span class="pill">년주: <b>${pillars.year}</b> (${pillars.yearWX})</span>
+        <span class="pill">월주: <b>${pillars.month}</b> (${pillars.monthWX})</span>
+        <span class="pill">일주: <b>${pillars.day}</b> (${pillars.dayWX})</span>
+        <span class="pill">시주: <b>${pillars.time}</b> (${pillars.timeWX})</span>
+      </div>
+      <div style="margin-top:10px;">
+        <b>오행(간단)</b>: 목 ${counts.목} · 화 ${counts.화} · 토 ${counts.토} · 금 ${counts.금} · 수 ${counts.수}
+      </div>
+      <div class="muted" style="margin-top:8px;">
+        * 좀 더 디테일(십신/지장간/대운 등)은 확장 가능.
+      </div>
+      <pre id="raw">${JSON.stringify({dob, tob, name, gender, pillars, counts}, null, 2)}</pre>
+    `;
+    document.getElementById("out").innerHTML = html;
+    document.getElementById("msg").textContent = "완료!";
+  }
+
+  document.getElementById("btnCalc").addEventListener("click", calc);
+
+  document.getElementById("btnCopy").addEventListener("click", async () => {
+    const pre = document.getElementById("raw");
+    if (!pre) return;
+    await navigator.clipboard.writeText(pre.textContent);
+    document.getElementById("msg").textContent = "복사됨";
+    setTimeout(() => document.getElementById("msg").textContent = "", 1200);
+  });
+</script>
+</body>
+</html>
