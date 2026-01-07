@@ -3,36 +3,45 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>사주(사주팔자) 간단 풀이</title>
+  <title>사주카페 스타일: 사주/십신/대운/세운 자동풀이</title>
 
   <!-- lunar-javascript -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.7.4/lunar.min.js"></script>
 
   <style>
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; line-height: 1.55; }
-    .card { max-width: 980px; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    label { display:block; margin: 10px 0 6px; font-weight: 700; }
-    input, select { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px; }
-    button { padding: 10px 14px; border: 0; border-radius: 10px; cursor:pointer; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; line-height: 1.65; color:#111827; }
+    .card { max-width: 1120px; border: 1px solid #e5e7eb; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    label { display:block; margin: 10px 0 6px; font-weight: 900; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 12px; }
+    button { padding: 10px 14px; border: 0; border-radius: 12px; cursor:pointer; font-weight: 800; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .muted { color:#6b7280; font-size: 13px; }
-    .warn { color:#b45309; font-weight:700; }
+    .warn { color:#b45309; font-weight:900; }
     pre { background:#0b1020; color:#e5e7eb; padding: 12px; border-radius: 12px; overflow:auto; }
-    .pill { display:inline-block; padding: 4px 10px; border:1px solid #e5e7eb; border-radius: 999px; margin-right: 6px; margin-top: 6px;}
-    .sec { margin-top: 12px; }
-    h2,h3 { margin: 0 0 8px; }
+    .pill { display:inline-block; padding: 4px 10px; border:1px solid #e5e7eb; border-radius: 999px; margin-right: 6px; margin-top: 6px; font-size: 13px;}
+    .sec { margin-top: 16px; }
+    h2,h3 { margin: 0 0 10px; }
     ul { margin: 8px 0 0 18px; }
+    table { width:100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #e5e7eb; padding: 10px; text-align: left; vertical-align: top; }
+    th { background:#f9fafb; }
     .grid3 { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-    @media (max-width: 860px){ .grid3{grid-template-columns:1fr;} .row{grid-template-columns:1fr;} }
+    .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 980px){ .grid3{grid-template-columns:1fr;} .grid2{grid-template-columns:1fr;} .row{grid-template-columns:1fr;} }
+    .tag { display:inline-block; padding: 2px 9px; border-radius: 999px; background:#f3f4f6; font-size: 12px; margin-left: 6px; }
+    .kicker { font-weight: 900; }
+    .box { border:1px solid #e5e7eb; border-radius: 14px; padding: 12px; background:#fafafa; }
+    .yearCard { border:1px solid #e5e7eb; border-radius: 14px; padding: 12px; margin-top: 10px; }
   </style>
 </head>
 
 <body>
   <div class="card">
-    <h2>사주(사주팔자) 간단 풀이</h2>
+    <h2>사주카페 스타일 자동풀이</h2>
     <div class="muted">
-      입력값은 <b>어디에도 저장되지 않고</b> 브라우저에서만 계산됩니다. (팀 공유용으로 안전한 편)
-      <br/>※ 절기 경계(입춘/절기 전후) 시간대는 프로그램/표준시 기준에 따라 월주가 달라질 수 있어요.
+      ✅ 입력값은 <b>어디에도 저장되지 않고</b> 브라우저에서만 계산됩니다(팀 공유용으로 안전한 편).<br/>
+      ※ 절기 경계(입춘/절기 전후) 시각은 프로그램 기준/표준시 차이로 월주가 달라질 수 있어요.<br/>
+      ※ 대운 시작나이는 “절기까지의 시간차”로 계산하는데, 환경/버전에 따라 <b>몇 개월 오차</b>가 날 수 있어요(큰 흐름 보는 용도).
     </div>
   </div>
 
@@ -45,7 +54,7 @@
       <div>
         <label>태어난 시간</label>
         <input id="tob" type="time" value="09:00" required />
-        <div class="muted">시간을 모르면 12:00로 넣어도 돼요(시주만 달라짐).</div>
+        <div class="muted">시간을 모르면 12:00로 넣어도 돼요(시주/대운 시작시점이 달라질 수 있음).</div>
       </div>
     </div>
 
@@ -55,19 +64,20 @@
         <input id="name" type="text" placeholder="예: 임승균" />
       </div>
       <div>
-        <label>성별(선택)</label>
+        <label>성별(대운/배우자 별 해석에 도움)</label>
         <select id="gender">
           <option value="">선택 안 함</option>
           <option value="M">남</option>
           <option value="F">여</option>
         </select>
+        <div class="muted">성별 미선택 시: 대운은 남성 기준 임시, 배우자 별 해석은 중립적으로 표시.</div>
       </div>
     </div>
 
     <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-      <button id="btnCalc" style="background:#111827; color:#fff;">사주 계산 + 풀이</button>
-      <button id="btnCopy" style="background:#e5e7eb;">결과(원문) 복사</button>
+      <button id="btnCalc" style="background:#111827; color:#fff;">사주 계산 + 사주카페식 장문 풀이</button>
       <button id="btnCopyPrompt" style="background:#e5e7eb;">ChatGPT용 프롬프트 복사</button>
+      <button id="btnCopyRaw" style="background:#e5e7eb;">원문(JSON) 복사</button>
       <span id="msg" class="muted"></span>
     </div>
   </div>
@@ -78,9 +88,18 @@
   </div>
 
 <script>
-  // 천간/지지 오행 매핑(간단)
+  // -----------------------------
+  // 0) 기본 매핑
+  // -----------------------------
+  const STEMS = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+  const BRANCHES = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+
+  const YANG_STEMS = new Set(["甲","丙","戊","庚","壬"]);
   const STEM_WX = { "甲":"목","乙":"목","丙":"화","丁":"화","戊":"토","己":"토","庚":"금","辛":"금","壬":"수","癸":"수" };
   const BRANCH_WX = { "子":"수","丑":"토","寅":"목","卯":"목","辰":"토","巳":"화","午":"화","未":"토","申":"금","酉":"금","戌":"토","亥":"수" };
+
+  const GEN = { "목":"화", "화":"토", "토":"금", "금":"수", "수":"목" };     // 생(내가 생함)
+  const CTRL = { "목":"토", "화":"금", "토":"수", "금":"목", "수":"화" };    // 극(내가 극함)
 
   const WX_DESC = {
     "목": "성장/확장/기획/학습",
@@ -88,6 +107,22 @@
     "토": "현실화/관리/운영/꾸준함",
     "금": "성과/규칙/돈/정리/효율",
     "수": "통제/리스크/지혜/관계조율"
+  };
+
+  // 지장간(간단 버전)
+  const HIDDEN_STEMS = {
+    "子":["癸"],
+    "丑":["己","癸","辛"],
+    "寅":["甲","丙","戊"],
+    "卯":["乙"],
+    "辰":["戊","乙","癸"],
+    "巳":["丙","庚","戊"],
+    "午":["丁","己"],
+    "未":["己","丁","乙"],
+    "申":["庚","壬","戊"],
+    "酉":["辛"],
+    "戌":["戊","辛","丁"],
+    "亥":["壬","甲"],
   };
 
   function safeGet(obj, fn, fallback="") {
@@ -100,16 +135,770 @@
     return { stem: p[0], branch: p[1] };
   }
 
+  function stemPolarity(stem){ return YANG_STEMS.has(stem) ? "양" : "음"; }
+  function samePolarity(a, b){ return stemPolarity(a) === stemPolarity(b); }
+
+  function producerOf(e){ // e를 생하는 오행(인성 오행)
+    // GEN[x] = e 인 x 찾기
+    return Object.keys(GEN).find(x => GEN[x] === e) || "";
+  }
+
+  // -----------------------------
+  // 1) 오행 카운트(천간+지지)
+  // -----------------------------
   function countWuxingFromPillars(pillarsObj) {
-    // pillarsObj = {year:"丁卯", month:"戊申", day:"丙午", time:"癸巳"}
     const counts = {목:0, 화:0, 토:0, 금:0, 수:0};
-    const detail = [];
-
     for (const k of ["year","month","day","time"]) {
-      const p = pillarsObj[k];
-      const {stem, branch} = splitPillar(p);
-      const sWx = STEM_WX[stem] || "";
-      const bWx = BRANCH_WX[branch] || "";
-
+      const {stem, branch} = splitPillar(pillarsObj[k]);
+      const sWx = STEM_WX[stem];
+      const bWx = BRANCH_WX[branch];
       if (sWx) counts[sWx] += 1;
       if (bWx) counts[bWx] += 1;
+    }
+    return counts;
+  }
+
+  function renderCounts(counts){
+    return `목 ${counts.목} · 화 ${counts.화} · 토 ${counts.토} · 금 ${counts.금} · 수 ${counts.수}`;
+  }
+
+  function elementBalance(counts, dmWx) {
+    const entries = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+    const [topE, topN] = entries[0];
+    const [lowE, lowN] = entries[entries.length-1];
+    const dmN = counts[dmWx] ?? 0;
+    let strength = "중간";
+    if (dmN >= 4) strength = "강";
+    else if (dmN <= 1) strength = "약";
+    return { topE, topN, lowE, lowN, dmN, strength };
+  }
+
+  // -----------------------------
+  // 2) 일간
+  // -----------------------------
+  function getDayMaster(dayPillar) {
+    const {stem} = splitPillar(dayPillar);
+    const wx = STEM_WX[stem] || "";
+    return { stem, wx, polarity: stemPolarity(stem) };
+  }
+
+  // -----------------------------
+  // 3) 십신 계산(천간)
+  // -----------------------------
+  function tenGod(dmStem, otherStem) {
+    const dmWx = STEM_WX[dmStem];
+    const oWx = STEM_WX[otherStem];
+    if (!dmWx || !oWx) return "";
+
+    const samePol = samePolarity(dmStem, otherStem);
+
+    // 비겁(같은 오행)
+    if (oWx === dmWx) return samePol ? "비견" : "겁재";
+
+    // 식상(내가 생)
+    if (oWx === GEN[dmWx]) return samePol ? "식신" : "상관";
+
+    // 재성(내가 극)
+    if (oWx === CTRL[dmWx]) return samePol ? "편재" : "정재";
+
+    // 관성(나를 극)
+    if (CTRL[oWx] === dmWx) return samePol ? "편관(칠살)" : "정관";
+
+    // 인성(나를 생)
+    if (GEN[oWx] === dmWx) return samePol ? "편인" : "정인";
+
+    return "";
+  }
+
+  function godGroup(god) {
+    if (["비견","겁재"].includes(god)) return "비겁";
+    if (["식신","상관"].includes(god)) return "식상";
+    if (["정재","편재"].includes(god)) return "재성";
+    if (["정관","편관(칠살)"].includes(god)) return "관성";
+    if (["정인","편인"].includes(god)) return "인성";
+    return "";
+  }
+
+  function explainGod(god) {
+    const map = {
+      "비견": "자기주도/독립/자존감, 동료와의 경쟁·협업",
+      "겁재": "승부욕/추진/강한 의지, 무리한 확장·경쟁 주의",
+      "식신": "생산성/꾸준함/실력으로 결과를 냄",
+      "상관": "표현/돌파/개선, 말이 직설적으로 들릴 수 있음",
+      "정재": "안정적 수입/관리형 재물, 계획·저축·운영",
+      "편재": "기회형 재물/영업감각, 변동·투자 성향",
+      "정관": "규범/책임/직장운/평판, 원칙·승진·공적 신뢰",
+      "편관(칠살)": "압박을 뚫는 힘/위기대응, 스트레스·과로 주의",
+      "정인": "학습/지원/회복, 문서/지식/자격 기반",
+      "편인": "통찰/연구/차별화, 생각이 깊어져 고립감 주의",
+    };
+    return map[god] || "";
+  }
+
+  // 지장간 십신
+  function hiddenTenGods(dmStem, branch) {
+    const hs = HIDDEN_STEMS[branch] || [];
+    return hs.map(st => ({ stem: st, god: tenGod(dmStem, st) }));
+  }
+
+  // -----------------------------
+  // 4) 십신 분포(가중치 포함)
+  // -----------------------------
+  function weightedTenGodCounts(stemGods, hiddenGods) {
+    // stem: 1.0, hidden: 0.5
+    const gc = {비겁:0, 식상:0, 재성:0, 관성:0, 인성:0};
+    stemGods.forEach(x => {
+      const g = godGroup(x.god);
+      if (g) gc[g] += 1.0;
+    });
+    hiddenGods.forEach(x => x.items.forEach(it => {
+      const g = godGroup(it.god);
+      if (g) gc[g] += 0.5;
+    }));
+    return gc;
+  }
+
+  function topTwoGroups(gc){
+    const sorted = Object.entries(gc).sort((a,b)=>b[1]-a[1]);
+    return { top: sorted[0][0], second: sorted[1][0], sorted };
+  }
+
+  // -----------------------------
+  // 5) 대운 계산 (순/역행 + 시작나이)
+  // -----------------------------
+  function isYearStemYang(yearStem) { return YANG_STEMS.has(yearStem); }
+
+  function getDaYunDirection(yearStem, gender) {
+    // 남: 연간 양->순, 음->역 / 여: 반대
+    const yang = isYearStemYang(yearStem);
+    if (gender === "F") return yang ? -1 : +1;
+    return yang ? +1 : -1; // default 남
+  }
+
+  function solarToDate(solarObj){
+    try{
+      const y = solarObj.getYear();
+      const mo = solarObj.getMonth();
+      const d = solarObj.getDay();
+      const h = (typeof solarObj.getHour === "function") ? solarObj.getHour() : 0;
+      const mi = (typeof solarObj.getMinute === "function") ? solarObj.getMinute() : 0;
+      const s = (typeof solarObj.getSecond === "function") ? solarObj.getSecond() : 0;
+      return new Date(y, mo-1, d, h, mi, s);
+    } catch {
+      return null;
+    }
+  }
+
+  function getPrevNextJieQi(solar, dir){
+    const candidates = dir === +1
+      ? ["getNextJieQi","getNextJie","getNextQi"]
+      : ["getPrevJieQi","getPrevJie","getPrevQi"];
+
+    for (const fn of candidates) {
+      if (typeof solar?.[fn] === "function") {
+        try {
+          const x = solar[fn]();
+          if (!x) continue;
+          if (typeof x.getSolar === "function") return x.getSolar();
+          return x;
+        } catch {}
+      }
+    }
+    return null;
+  }
+
+  function calcDaYunStart(birthSolar, dir){
+    const termSolar = getPrevNextJieQi(birthSolar, dir);
+    const bDate = solarToDate(birthSolar);
+    const tDate = termSolar ? solarToDate(termSolar) : null;
+
+    if (!bDate || !tDate) {
+      return { ok:false, note:"절기 계산 함수를 찾지 못해 대운 시작시점은 ‘대략값(6세 전후)’으로 표시됩니다.", startYears: 6, startMonths: 0, startDate:null };
+    }
+
+    const diffMs = Math.abs(tDate.getTime() - bDate.getTime());
+    const diffDays = diffMs / 86400000;
+    const yearsFloat = diffDays / 3.0; // 3일=1년
+    const y = Math.floor(yearsFloat);
+    const m = Math.round((yearsFloat - y) * 12);
+
+    return { ok:true, note:"", startYears: y, startMonths: m, startDate: tDate };
+  }
+
+  function stepGanZhi(pillar, step){
+    const {stem, branch} = splitPillar(pillar);
+    const si = STEMS.indexOf(stem);
+    const bi = BRANCHES.indexOf(branch);
+    if (si < 0 || bi < 0) return pillar;
+
+    const ns = (si + step % 10 + 10) % 10;
+    const nb = (bi + step % 12 + 12) % 12;
+    return STEMS[ns] + BRANCHES[nb];
+  }
+
+  function buildDaYun(monthPillar, yearStem, gender, birthSolar){
+    const dir = getDaYunDirection(yearStem, gender);
+    const start = calcDaYunStart(birthSolar, dir);
+
+    const firstAgeYears = start.startYears;
+    const firstAgeMonths = start.startMonths;
+    const startYear = (start.startDate ? start.startDate.getFullYear() : birthSolar.getYear() + firstAgeYears);
+
+    const list = [];
+    for (let i=1; i<=10; i++){
+      const gz = stepGanZhi(monthPillar, dir * i);
+      list.push({
+        index: i,
+        ganZhi: gz,
+        startAge: { years: firstAgeYears + (i-1)*10, months: firstAgeMonths },
+        startYear: startYear + (i-1)*10,
+      });
+    }
+    return { dir, start, list };
+  }
+
+  // -----------------------------
+  // 6) 세운(연도별 간지)
+  // -----------------------------
+  function yearGanZhiOf(year){
+    try{
+      const s = Solar.fromYmd(year, 7, 1); // 입춘 경계 영향 줄이기 위해 7월 1일
+      const l = s.getLunar();
+      const ygz = (typeof l.getYearInGanZhi === "function") ? l.getYearInGanZhi()
+                : (typeof l.getYearGanZhi === "function") ? l.getYearGanZhi()
+                : (typeof l.getYearInGanZhiExact === "function") ? l.getYearInGanZhiExact()
+                : "";
+      return ygz || "";
+    } catch { return ""; }
+  }
+
+  // -----------------------------
+  // 7) 렌더: 십신표/대운표/세운표
+  // -----------------------------
+  function renderTenGodTables(pillars, dm){
+    const stemGods = [
+      { pillar:"년간", stem: splitPillar(pillars.year).stem, god: tenGod(dm.stem, splitPillar(pillars.year).stem) },
+      { pillar:"월간", stem: splitPillar(pillars.month).stem, god: tenGod(dm.stem, splitPillar(pillars.month).stem) },
+      { pillar:"일간", stem: splitPillar(pillars.day).stem, god: "일간(나)" },
+      { pillar:"시간", stem: splitPillar(pillars.time).stem, god: tenGod(dm.stem, splitPillar(pillars.time).stem) },
+    ];
+
+    const hidden = [
+      { pillar:"년지", branch: splitPillar(pillars.year).branch },
+      { pillar:"월지", branch: splitPillar(pillars.month).branch },
+      { pillar:"일지", branch: splitPillar(pillars.day).branch },
+      { pillar:"시지", branch: splitPillar(pillars.time).branch },
+    ].map(x => ({...x, items: hiddenTenGods(dm.stem, x.branch)}));
+
+    const rows1 = stemGods.map(x => {
+      const exp = (x.god && x.god !== "일간(나)") ? explainGod(x.god) : "기준(나 자신)";
+      const grp = godGroup(x.god);
+      const tag = grp ? `<span class="tag">${grp}</span>` : "";
+      return `<tr><td>${x.pillar}</td><td><b>${x.stem}</b></td><td>${x.god} ${tag}</td><td class="muted">${exp}</td></tr>`;
+    }).join("");
+
+    const rows2 = hidden.map(x => {
+      const itemText = x.items.map(it => `${it.stem}(${it.god})`).join(", ");
+      return `<tr><td>${x.pillar}</td><td><b>${x.branch}</b></td><td>${itemText || "-"}</td></tr>`;
+    }).join("");
+
+    const html = `
+      <div class="sec grid2">
+        <div>
+          <div class="kicker">십신(천간)</div>
+          <table>
+            <thead><tr><th>구분</th><th>천간</th><th>십신</th><th>의미(요약)</th></tr></thead>
+            <tbody>${rows1}</tbody>
+          </table>
+        </div>
+        <div>
+          <div class="kicker">지장간(지지 속 천간) 십신</div>
+          <table>
+            <thead><tr><th>구분</th><th>지지</th><th>지장간(십신)</th></tr></thead>
+            <tbody>${rows2}</tbody>
+          </table>
+          <div class="muted">※ 지장간은 “겉으로 드러나진 않아도 속에 깔린 성향/반응”을 보는 참고 지표예요.</div>
+        </div>
+      </div>
+    `;
+    return { stemGods, hiddenGods: hidden, html };
+  }
+
+  function renderDaYunTable(dayun, dmStem){
+    const dirText = dayun.dir === +1 ? "순행" : "역행";
+    const startText = `${dayun.start.startYears}년 ${dayun.start.startMonths}개월`;
+    const note = dayun.start.ok ? "" : `<div class="muted"><span class="warn">주의:</span> ${dayun.start.note}</div>`;
+
+    const rows = dayun.list.map(d => {
+      const {stem} = splitPillar(d.ganZhi);
+      const god = tenGod(dmStem, stem);
+      const grp = godGroup(god);
+      const tag = grp ? `<span class="tag">${grp}</span>` : "";
+      return `<tr>
+        <td>${d.index}</td>
+        <td><b>${d.ganZhi}</b> ${tag}<div class="muted">${god ? `${god} · ${explainGod(god)}` : ""}</div></td>
+        <td>${d.startAge.years}세 ${d.startAge.months}개월</td>
+        <td>${d.startYear}년경</td>
+      </tr>`;
+    }).join("");
+
+    return `
+      <div class="sec">
+        <div class="kicker">대운(10년 운) · ${dirText} / 시작: 약 ${startText}</div>
+        ${note}
+        <table>
+          <thead><tr><th>#</th><th>대운 간지(천간 십신 요약)</th><th>시작 나이</th><th>시작 연도(대략)</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="muted">※ “사주카페식”으로는 대운 천간 십신을 큰 줄기로 보고, 세운으로 디테일을 맞춥니다.</div>
+      </div>
+    `;
+  }
+
+  function renderSeunTable(dmStem, fromY, toY){
+    const rows = [];
+    for (let y=fromY; y<=toY; y++){
+      const ygz = yearGanZhiOf(y);
+      if (!ygz || ygz.length < 2) continue;
+      const {stem, branch} = splitPillar(ygz);
+      const god = tenGod(dmStem, stem);
+      const grp = godGroup(god);
+      const wx = STEM_WX[stem] || "";
+      const bWx = BRANCH_WX[branch] || "";
+      rows.push(`<tr>
+        <td><b>${y}</b></td>
+        <td>${ygz}</td>
+        <td>${wx ? `${wx} (${WX_DESC[wx]||""})` : ""}</td>
+        <td>${bWx ? `${bWx} (${WX_DESC[bWx]||""})` : ""}</td>
+        <td>${god ? `${god} ${grp ? `(${grp})` : ""}` : ""}</td>
+        <td class="muted">${god ? explainGod(god) : ""}</td>
+      </tr>`);
+    }
+
+    return `
+      <div class="sec">
+        <div class="kicker">세운(연도별)</div>
+        <table>
+          <thead><tr><th>연도</th><th>연간지</th><th>천간 오행</th><th>지지 오행</th><th>십신(천간)</th><th>키워드</th></tr></thead>
+          <tbody>${rows.join("")}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  // -----------------------------
+  // 8) 사주카페식 장문 풀이 생성
+  // -----------------------------
+  function cafeReading(ctx){
+    const { name, gender, pillars, dm, counts, bal, monthBranchWx, monthRel, gc, top, second, dayun, seun2026_2032 } = ctx;
+
+    const who = name ? `<b>${name}</b>` : `<b>이 명식</b>`;
+    const spouseStar = (gender === "M") ? "재성(정재/편재)" : (gender === "F") ? "관성(정관/편관)" : "재성/관성";
+    const dmTitle = {
+      "목":"목(木) 일간: 성장형",
+      "화":"화(火) 일간: 추진·표현형",
+      "토":"토(土) 일간: 운영·기반형",
+      "금":"금(金) 일간: 성과·정리형",
+      "수":"수(水) 일간: 관리·통찰형",
+    }[dm.wx] || "";
+
+    const topE = bal.topE, lowE = bal.lowE;
+    const missing = Object.entries(counts).filter(([k,v]) => v===0).map(([k])=>k);
+    const missingText = missing.length ? `특이점으로는 <b>${missing.join(", ")}</b> 기운이 겉으로는 약하게 보이는 편이에요.` : "오행이 전부 존재해서 ‘완전 결핍’은 덜한 편이에요.";
+
+    // 월령/환경 관계(아주 간단)
+    const monthExplainMap = {
+      "resource": "태어난 계절이 일간을 도와주는 쪽이라, 기본 에너지가 ‘받침’이 있는 편으로 봅니다.",
+      "same": "태어난 계절과 일간 기운이 비슷해서, 기질이 비교적 ‘선명하게’ 드러나는 타입이에요.",
+      "output": "계절 기운이 ‘밖으로 쓰는 힘’이라, 생각보다 가만히 있질 못하고 성과/표현으로 흘러가요.",
+      "wealth": "계절 자체가 ‘성과/돈/효율’ 테마라, 현실감각이 빠르게 붙는 편으로 봅니다.",
+      "officer": "계절이 ‘규범/책임/압박’ 테마라, 초반부터 책임감·긴장감이 같이 붙기 쉬워요.",
+      "neutral": "계절 영향이 과하게 치우치진 않아, 환경/선택에 따라 발현이 달라질 수 있어요."
+    };
+
+    // 십신 카페식 설명
+    const groupCafe = {
+      "비겁": "자기주도/승부욕이 강한 축이라, ‘내가 잡고 끌고 가는’ 힘이 좋아요. 다만 과해지면 경쟁·고집·내가 다 떠안는 패턴으로 흘러서, 역할 분리(위임)가 운을 살립니다.",
+      "식상": "식상(산출/개선)이 힘을 받으면, 실력으로 결과를 내고 ‘프로세스 개선·표준화·생산성’에서 두각을 나타내요. 단, 상관이 강하면 말이 직설적으로 들릴 수 있어 톤 조절이 중요합니다.",
+      "재성": "재성(돈/성과)이 살아 있으면, ‘수익화/효율/거래’ 감각이 분명해요. 좋은 쪽은 돈이 따라오는 구조를 만들 수 있고, 주의할 점은 변동성(무리한 확장/충동 투자)을 관리하는 겁니다.",
+      "관성": "관성(규범/책임)이 강하면, 조직·직책·평판과 인연이 있어요. 반대로 압박을 혼자 끌어안으면 스트레스가 쌓이니, 기준·프로세스·문서화로 부담을 분산시키는 게 좋아요.",
+      "인성": "인성(학습/지원)이 강하면, 공부/문서/자격/지식 축적이 곧 무기가 됩니다. 단, 생각이 길어질 때는 ‘작은 실행→피드백’ 루프로 막힘을 풀면 좋아요.",
+    };
+
+    // 오행 보완 팁(카페식)
+    const fixTip = (e) => {
+      const tips = {
+        "목": ["학습/기획을 ‘작게라도 실행’으로 연결", "사람/관계 확장보다 ‘루틴화’가 포인트", "독서/정리/기획노트가 운을 돕는 편"],
+        "화": ["체력·수면이 성과에 직결(번아웃 주의)", "결론을 하루 묵히는 습관이 실수 줄임", "발표/설득/리딩 같은 ‘표현’이 돈이 되기 쉬움"],
+        "토": ["반복·표준화·운영으로 성과를 고정", "무거운 책임을 혼자 떠안지 말기", "계획은 ‘작게’ 시작해서 크게 키우기"],
+        "금": ["지표/KPI/규칙을 세워야 돈이 붙음", "정리/선택/포기(우선순위)가 실력", "협상/계약/품질/성과관리 역량이 강점"],
+        "수": ["리스크 기준(예산/손절/검증) 먼저 세우기", "생각이 길어지면 ‘마감/데드라인’이 약", "조율/분석/위기관리에서 존재감이 커짐"],
+      };
+      const arr = tips[e] || [];
+      return arr.length ? `<ul>${arr.map(x=>`<li>${x}</li>`).join("")}</ul>` : "";
+    };
+
+    // 2026~2032 해설(카페식 문장)
+    const yearThemeText = (y) => {
+      const {ygz, god, group, stemWx, branchWx} = y;
+      const gLine = god ? `${god}(${group||""})` : "—";
+      const base = {
+        "비겁": "경쟁/협업/주도권 이슈가 커져요. 사람을 늘리거나 판을 넓히는 건 좋지만, ‘내가 다 한다’로 가면 피곤해져요.",
+        "식상": "산출/개선/표현으로 결과를 내기 좋아요. 프로세스 정비·자동화·성과 문서화가 잘 먹힙니다.",
+        "재성": "돈/성과/거래의 운이 붙기 쉬워요. 단가·계약·입찰·지표로 ‘수익 확정’에 유리합니다.",
+        "관성": "평판/책임/규정이 강조돼요. 승진/직책/감사/컴플라이언스 같은 테마가 뜨기도 합니다.",
+        "인성": "공부/자격/문서/정리 운이에요. 준비한 게 쌓이는 해라 ‘기반’ 만들기에 좋아요.",
+        "": "전반 흐름을 안정적으로 가져가면 좋아요."
+      }[group || ""] || "전반 흐름을 안정적으로 가져가면 좋아요.";
+
+      const action = {
+        "비겁": ["권한/역할을 먼저 나누기", "확장 전에 비용·리스크 기준 세우기", "동료/파트너와 ‘룰’ 합의"],
+        "식상": ["산출물(템플릿/표준/자동화) 남기기", "성과를 숫자+스토리로 기록", "작은 실험을 빠르게 반복"],
+        "재성": ["연간단가/계약 구조로 수익 확정", "입찰/협상에서 근거(Should-cost) 강화", "현금흐름/리스크 관리(과욕 금지)"],
+        "관성": ["평판 관리(문서/보고/근거)", "규정/게이트룰로 부담 분산", "압박을 혼자 떠안지 말기"],
+        "인성": ["자격/기준/데이터 체계 정비", "공부한 걸 실무 템플릿으로 변환", "정리→적용 루틴 만들기"],
+        "": ["컨디션/루틴 안정화", "관계 갈등은 빨리 봉합"]
+      }[group || ""] || ["컨디션/루틴 안정화", "성과 기록"];
+
+      return `
+        <div class="yearCard">
+          <div><b>${y.year}</b> · ${ygz} <span class="tag">${stemWx||""}</span> <span class="tag">${branchWx||""}</span> <span class="tag">${gLine}</span></div>
+          <div class="muted" style="margin-top:6px;">${base}</div>
+          <div style="margin-top:8px;"><b>이렇게 쓰면 좋아요</b>${action.length ? `<ul>${action.map(a=>`<li>${a}</li>`).join("")}</ul>` : ""}</div>
+        </div>
+      `;
+    };
+
+    // 대운 카페식 요약
+    const dayunCafe = dayun.list.slice(0,6).map(d => {
+      const {stem, branch} = splitPillar(d.ganZhi);
+      const god = tenGod(dm.stem, stem);
+      const group = godGroup(god);
+      const line = group ? groupCafe[group] : "큰 흐름은 세운으로 디테일이 잡힙니다.";
+      return `
+        <div class="yearCard">
+          <div><b>${d.startYear}년경 ~</b> (약 ${d.startAge.years}세) · <b>${d.ganZhi}</b> <span class="tag">${god || ""}</span> <span class="tag">${group || ""}</span></div>
+          <div class="muted" style="margin-top:6px;">${line}</div>
+        </div>
+      `;
+    }).join("");
+
+    // 월지 기준 관계(간단)
+    const monthExplain = monthExplainMap[monthRel] || monthExplainMap.neutral;
+
+    // 부족 오행 보완 코너(카페식)
+    const lowBlock = `
+      <div class="box">
+        <div><b>오행 밸런스 코너</b></div>
+        <div class="muted" style="margin-top:6px;">
+          현재 표면 오행 분포는 <b>${topE}</b>가 강하고 <b>${lowE}</b>가 약하게 보입니다. ${missingText}
+        </div>
+        <div class="grid2 sec">
+          <div>
+            <div class="kicker">강한 쪽(${topE})을 ‘잘 쓰는 법’</div>
+            ${fixTip(topE)}
+          </div>
+          <div>
+            <div class="kicker">약한 쪽(${lowE})을 ‘보완하는 법’</div>
+            ${fixTip(lowE)}
+          </div>
+        </div>
+      </div>
+    `;
+
+    // 관계/연애/결혼 카페식
+    const loveText = `
+      <div class="box">
+        <div><b>연애·결혼(궁합) 포인트</b></div>
+        <div class="muted" style="margin-top:6px;">
+          ${gender ? `성별 기준으로 배우자 별은 보통 <b>${spouseStar}</b> 쪽을 중점으로 봅니다.` : `성별 미선택이라, 배우자 별(재성/관성)을 중립적으로 참고만 해주세요.`}
+        </div>
+        <ul class="sec">
+          <li><b>좋은 궁합 유형:</b> 너의 강한 기운을 “성과/안정”으로 바꿔주는 사람(현실감/책임/정리력이 있는 타입)이 장기적으로 잘 맞는 편.</li>
+          <li><b>부딪히는 유형:</b> 속도·자존심이 강해 경쟁 구도가 되는 사람(불+불), 또는 말만 크고 회수가 약한 사람(확장만 하는 타입)은 피로도가 커질 수 있어요.</li>
+          <li><b>관계 운을 살리는 습관:</b> 결론을 내기 전에 “선택지 2개”를 던져서 상대의 참여감을 살려주면, 싸움이 확 줄어요.</li>
+        </ul>
+      </div>
+    `;
+
+    // 직업/재물 카페식
+    const careerMoneyText = `
+      <div class="box">
+        <div><b>직업·재물 포인트(사주카페식)</b></div>
+        <ul class="sec">
+          <li><b>잘 맞는 일의 결:</b> ${topE}가 강하면 그 기운을 “성과/지표/시스템”으로 고정하는 일이 잘 맞는 편입니다. (예: 표준화, 프로세스 개선, 원가/구매, 운영, KPI 기반 기획)</li>
+          <li><b>돈이 붙는 방식:</b> ‘한방’보다는 <b>계약/단가/룰/템플릿</b>으로 반복 수익 구조를 만드는 쪽이 좋아요.</li>
+          <li><b>현재 운의 핵심:</b> 대운·세운에서 재성/관성 테마가 들어오는 시기에 “성과를 확정”하기 쉽습니다. (입찰/협상/연간단가/계약 같은 것)</li>
+        </ul>
+      </div>
+    `;
+
+    // 건강/컨디션 카페식
+    const healthText = `
+      <div class="box">
+        <div><b>건강·컨디션(사주카페식)</b></div>
+        <ul class="sec">
+          <li>명식에서 특정 기운이 강하면 그 기운이 ‘장점’이면서 ‘과열 포인트’가 됩니다. 컨디션이 흔들릴 때는 성격도 같이 흔들려요.</li>
+          <li><b>추천 루틴:</b> 수면/수분/걷기 같은 기본 루틴이 사실 “운을 살리는 장치” 역할을 합니다(특히 과열·번아웃 성향일 때).</li>
+          <li>중요한 결정은 컨디션 좋을 때. 컨디션이 나쁘면 선택이 성급해지는 패턴이 생길 수 있어요.</li>
+        </ul>
+      </div>
+    `;
+
+    // 2026~2032 코너
+    const yearsBlock = `
+      <div class="sec">
+        <div class="kicker">2026~2032 연도별 흐름(사주카페식 코멘트)</div>
+        <div class="muted" style="margin-top:6px;">※ 세운은 ‘그 해의 공기’라 생각하면 좋아요. 대운(10년 줄기) 위에 얹혀서 발현됩니다.</div>
+        ${seun2026_2032.map(yearThemeText).join("")}
+      </div>
+    `;
+
+    // 종합 총평(카페식)
+    const overall = `
+      <div class="box">
+        <div><b>총평</b></div>
+        <div class="sec">
+          ${who}은(는) <b>${dmTitle}</b> 기질이 기본값이고, 월지 기준 환경은 <b>${monthBranchWx}</b> 계열이라
+          “${monthExplain}”로 읽힙니다.
+        </div>
+        <div class="sec">
+          오행은 <b>${topE}</b>가 강하고 <b>${lowE}</b>가 약하게 보여서,
+          강한 기운을 ‘일/성과’로 잘 쓰면 빠르게 치고 나가지만, 약한 쪽이 받쳐주지 않으면 체력/관계/리스크에서 균열이 나기도 해요.
+        </div>
+        <div class="sec">
+          십신 흐름은 <b>${top}</b> → <b>${second}</b> 축이 강하게 잡히는 편이라,
+          <span class="muted">“${groupCafe[top] || ""}”</span>
+        </div>
+      </div>
+    `;
+
+    return `
+      ${overall}
+      <div class="sec">${lowBlock}</div>
+      <div class="sec grid2">
+        <div>${loveText}</div>
+        <div>${careerMoneyText}</div>
+      </div>
+      <div class="sec">${healthText}</div>
+
+      <div class="sec">
+        <div class="kicker">대운 큰 줄기(요약)</div>
+        <div class="muted" style="margin-top:6px;">※ 아래는 “대운을 카페식으로 요약”한 코너예요. 자세한 표는 아래에 따로 나옵니다.</div>
+        ${dayunCafe}
+      </div>
+
+      ${yearsBlock}
+    `;
+  }
+
+  // -----------------------------
+  // 9) 2026~2032 데이터 만들기
+  // -----------------------------
+  function buildSeunSlice(dmStem, fromY, toY){
+    const list = [];
+    for (let y=fromY; y<=toY; y++){
+      const ygz = yearGanZhiOf(y);
+      if (!ygz || ygz.length < 2) continue;
+      const {stem, branch} = splitPillar(ygz);
+      const god = tenGod(dmStem, stem);
+      const group = godGroup(god);
+      list.push({
+        year: y,
+        ygz,
+        stem,
+        branch,
+        stemWx: STEM_WX[stem] || "",
+        branchWx: BRANCH_WX[branch] || "",
+        god,
+        group,
+      });
+    }
+    return list;
+  }
+
+  // -----------------------------
+  // 10) EightChar 가져오기
+  // -----------------------------
+  function getEightChar(lunar) {
+    if (lunar && typeof lunar.getEightChar === "function") return lunar.getEightChar();
+    if (typeof EightChar !== "undefined" && typeof EightChar.fromLunar === "function") return EightChar.fromLunar(lunar);
+    return null;
+  }
+
+  function makePrompt(name, dob, tob, pillars, counts, dm) {
+    return `아래 사주 원국으로 ‘사주카페 스타일’로 길게 풀이해줘.
+- (1) 성향/숨은 재능/반복 패턴 + 개선법
+- (2) 연애/결혼/궁합(좋은 유형 vs 피해야 할 유형)
+- (3) 직업운/조직 vs 창업/재물운/강해지는 시기 + 준비할 것
+- (4) 대운/세운 흐름을 2026~2032 중심으로 구체적으로
+- 단정하지 말고 가능성/경향으로, 실전 조언은 구체적으로.
+
+[입력]
+이름: ${name || "(미입력)"}
+양력: ${dob} ${tob}
+
+[사주 원국]
+년주: ${pillars.year}
+월주: ${pillars.month}
+일주: ${pillars.day}
+시주: ${pillars.time}
+일간: ${dm.stem}(${dm.polarity}${dm.wx})
+
+[오행(천간+지지 간단)]
+${renderCounts(counts)}
+
+(참고) 절기 경계에서는 월주가 달라질 수 있음.`;
+  }
+
+  // -----------------------------
+  // 11) 메인 계산
+  // -----------------------------
+  function calc() {
+    const dob = document.getElementById("dob").value;
+    const tob = document.getElementById("tob").value;
+    const name = document.getElementById("name").value.trim();
+    const gender = document.getElementById("gender").value;
+
+    if (!dob || !tob) {
+      document.getElementById("out").innerHTML = "<span class='warn'>생년월일/시간을 입력해줘.</span>";
+      return;
+    }
+
+    const [Y,M,D] = dob.split("-").map(Number);
+    const [h,m] = tob.split(":").map(Number);
+
+    const birthSolar = Solar.fromYmdHms(Y, M, D, h, m, 0);
+    const lunar = birthSolar.getLunar();
+    const ec = getEightChar(lunar);
+
+    if (!ec) {
+      document.getElementById("out").innerHTML =
+        "<span class='warn'>사주 객체(EightChar)를 가져오지 못했어. (라이브러리 로딩 확인)</span>";
+      return;
+    }
+
+    const pillars = {
+      year: safeGet(ec,"getYear"),
+      month: safeGet(ec,"getMonth"),
+      day: safeGet(ec,"getDay"),
+      time: safeGet(ec,"getTime"),
+    };
+
+    if (![pillars.year, pillars.month, pillars.day, pillars.time].every(x => x && x.length>=2)) {
+      document.getElementById("out").innerHTML =
+        "<span class='warn'>간지(년/월/일/시)를 읽지 못했어. 입력값을 다시 확인해줘.</span>";
+      return;
+    }
+
+    const counts = countWuxingFromPillars(pillars);
+    const dm = getDayMaster(pillars.day);
+    const bal = elementBalance(counts, dm.wx);
+
+    const monthBranch = splitPillar(pillars.month).branch;
+    const monthBranchWx = BRANCH_WX[monthBranch] || "";
+    const resE = producerOf(dm.wx);
+    const outE = GEN[dm.wx];
+    const wealthE = CTRL[dm.wx];
+    const officerE = Object.keys(CTRL).find(k => CTRL[k]===dm.wx) || "";
+
+    let monthRel = "neutral";
+    if (monthBranchWx === resE) monthRel = "resource";
+    else if (monthBranchWx === dm.wx) monthRel = "same";
+    else if (monthBranchWx === outE) monthRel = "output";
+    else if (monthBranchWx === wealthE) monthRel = "wealth";
+    else if (monthBranchWx === officerE) monthRel = "officer";
+
+    // 십신표
+    const tenGodPack = renderTenGodTables(pillars, dm);
+    const gc = weightedTenGodCounts(tenGodPack.stemGods, tenGodPack.hiddenGods);
+    const { top, second } = topTwoGroups(gc);
+
+    // 대운/세운
+    const yearStem = splitPillar(pillars.year).stem;
+    const dayun = buildDaYun(pillars.month, yearStem, gender, birthSolar);
+
+    const seun2026_2032 = buildSeunSlice(dm.stem, 2026, 2032);
+
+    // 장문 풀이
+    const reading = cafeReading({
+      name, gender, pillars, dm, counts, bal,
+      monthBranchWx, monthRel,
+      gc, top, second,
+      dayun, seun2026_2032
+    });
+
+    // 표 출력
+    const dayunHtml = renderDaYunTable(dayun, dm.stem);
+    const seunTable = renderSeunTable(dm.stem, 2025, 2035);
+
+    const header = `
+      <div>
+        ${name ? `<b>${name}</b> · ` : ""}${dob} ${tob} (양력)
+        ${gender ? `<span class="tag">성별: ${gender==="M"?"남":"여"}</span>` : `<span class="tag">성별 미선택</span>`}
+      </div>
+      <div class="sec">
+        <span class="pill">년주: <b>${pillars.year}</b></span>
+        <span class="pill">월주: <b>${pillars.month}</b></span>
+        <span class="pill">일주: <b>${pillars.day}</b></span>
+        <span class="pill">시주: <b>${pillars.time}</b></span>
+      </div>
+      <div class="sec">
+        <b>오행(천간+지지)</b>: ${renderCounts(counts)}
+        <div class="muted">※ 여기 오행은 “표면 오행” 간단 집계(천간+지지)입니다. 지장간 가중치/월령 반영은 추가 확장 가능.</div>
+      </div>
+    `;
+
+    const prompt = makePrompt(name, dob, tob, pillars, counts, dm);
+
+    const raw = {
+      input: { name, gender, dob, tob, calendar:"solar" },
+      pillars,
+      dayMaster: dm,
+      wuxing_counts_stem_branch: counts,
+      tenGods_stems: tenGodPack.stemGods,
+      hiddenStems: tenGodPack.hiddenGods,
+      weightedTenGodGroups: gc,
+      dayun,
+      seun_2026_2032: seun2026_2032,
+    };
+
+    const html = `
+      ${header}
+      <div class="sec">${reading}</div>
+      <div class="sec">${tenGodPack.html}</div>
+      <div class="sec">${dayunHtml}</div>
+      <div class="sec">${seunTable}</div>
+
+      <div class="sec"><b>ChatGPT용 프롬프트</b><div class="muted">아래를 복사해서 붙이면 ‘더 긴 풀이’를 추가로 받을 수 있어요.</div></div>
+      <pre id="prompt" style="white-space:pre-wrap;">${prompt}</pre>
+
+      <div class="sec"><b>원문(JSON)</b></div>
+      <pre id="raw">${JSON.stringify(raw, null, 2)}</pre>
+    `;
+
+    document.getElementById("out").innerHTML = html;
+    document.getElementById("msg").textContent = "완료!";
+    setTimeout(()=>document.getElementById("msg").textContent="", 1200);
+  }
+
+  document.getElementById("btnCalc").addEventListener("click", calc);
+
+  document.getElementById("btnCopyPrompt").addEventListener("click", async () => {
+    const pre = document.getElementById("prompt");
+    if (!pre) return;
+    await navigator.clipboard.writeText(pre.textContent);
+    document.getElementById("msg").textContent = "프롬프트 복사됨";
+    setTimeout(()=>document.getElementById("msg").textContent="", 1200);
+  });
+
+  document.getElementById("btnCopyRaw").addEventListener("click", async () => {
+    const pre = document.getElementById("raw");
+    if (!pre) return;
+    await navigator.clipboard.writeText(pre.textContent);
+    document.getElementById("msg").textContent = "JSON 복사됨";
+    setTimeout(()=>document.getElementById("msg").textContent="", 1200);
+  });
+</script>
+</body>
+</html>
